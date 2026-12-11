@@ -49,7 +49,8 @@ Do not assume the user already knows this way of working. In the first reply of 
   other three when there is something to put in them. Update them when a decision is taken or a result arrives,
   before moving on.
 - **Never present examples from this skill as facts about the user's project.** The examples in the references come from
-  a past cell-segmentation project and only illustrate the method. Cite numbers, rules and history only from the user's
+  two past projects (segmentation of cell nuclei in microscopy images; signal-peptide classification from protein
+  sequences) and only illustrate the method. Cite numbers, rules and history only from the user's
   own data and documents; when the project's rule or plan is not available, say what you assume and ask.
 - **Ask before installing anything locally.** Check what is already installed and design around it; put new or heavy
   tools (GPU training, large pretrained models) on Kaggle or Colab.
@@ -85,8 +86,8 @@ The heart of the method. Details, templates and examples: `references/improvemen
 6. **Verify what came back.** Same code as local, configuration equal to the recipe plus the declared change, complete
    logs, metric recomputed locally equal to the logged one.
 7. **Evaluate against the rule.** Compute the main metric and *every* guard metric the data allow (e.g. the count error
-   whenever object counts are available), each with its paired-bootstrap interval (`scripts/paired_bootstrap.py`); apply
-   the rule; label any extra analysis as descriptive.
+   in a counting task, the false positive rate on a known look-alike subgroup), each with its paired-bootstrap interval
+   (`scripts/paired_bootstrap.py`); apply the rule; label any extra analysis as descriptive.
 8. **Report.** Table, intervals, verdict of the rule, what changed object by object, limitations, recommendation.
    **Stop: the user judges.** Record result and decision in `DECISIONS.md` and the status in `PROPOSALS.md`, negative
    results included.
@@ -96,16 +97,24 @@ The heart of the method. Details, templates and examples: `references/improvemen
 - **Decide how you will decide before you look.** Write the comparison, the data, the guard metrics and the threshold
   before the result exists, and do not change them after seeing it.
 - **The test set never chooses.** Evaluate it once, after the final pipeline has been declared in writing.
+- **Split by groups, not by items.** Items that share a subject, a source or a family (near-duplicates, homologous
+  sequences) go in the same split: cluster them before splitting. Ask whether a pretrained model may have seen the
+  evaluation data.
+- **Say when an estimate includes the tuning.** The best trial of a hyperparameter search, scored on the folds that
+  chose it, is optimistic. Propose a nested cross-validation with its cost; run it only if the user approves, and
+  otherwise report the tuned score as optimistic.
 - **Report everything**, including unfavourable numbers and what was tried and not adopted.
 - **Verify before trusting.** Recompute metrics locally from saved predictions, check that code run remotely equals the
-  local code, and when adding an option check that its default reproduces the previous outputs exactly.
+  local code, join files by ID and never by position, check that the pipeline scores at chance with shuffled labels,
+  and when adding an option check that its default reproduces the previous outputs exactly.
 - **Parsimony.** Between options the evidence cannot separate, keep the simpler one.
-- **Measure, then build.** Estimate the ceiling of an idea (oracle, upper bound on the training data) before spending
-  days or GPU hours on it.
+- **Measure, then build.** Estimate the ceiling of an idea (oracle, upper bound on the training data, a linear probe of
+  each layer or stage of a pretrained network, without assuming the last one is the best) before spending days or GPU
+  hours on it.
 
 ## Bundled tools
 
 - `scripts/paired_bootstrap.py`: paired-bootstrap 95% interval of a metric difference between two systems evaluated on
-  the same units (images, patients, documents). `python scripts/paired_bootstrap.py --help` for usage; with no arguments
-  it runs its self-test.
+  the same units (images, patients, sequences, documents). `python scripts/paired_bootstrap.py --help` for usage;
+  with no arguments it runs its self-test.
 - `assets/templates/`: templates of the five project documents.

@@ -27,6 +27,7 @@ Contents: 1 Repositories · 2 Code organisation · 3 Regression checks · 4 What
 - A new option defaults to the previous behaviour. Before the change, save a reference (a few training batches, a smoke
   run log, the output files); after it, check that the default reproduces them exactly, byte for byte where possible.
 - After a refactor, regenerate the affected outputs and compare them with the previous ones.
+- A leakage check: with shuffled labels, the whole pipeline (features, selection, model) must score at chance.
 - When moving or copying code into the clean repository, compare the files and re-run its checks there.
 
 ## 4. What every run saves
@@ -37,6 +38,10 @@ Contents: 1 Repositories · 2 Code organisation · 3 Regression checks · 4 What
 - Predictions on validation (and training, and later test) as compressed arrays with the unit names, so that every
   analysis, threshold sweep and bootstrap runs on CPU without retraining.
 - Per-unit counts (e.g. TP, FP, FN, number predicted, number true per image) next to the metrics, for the bootstrap.
+- Out-of-fold predictions of every model, the baselines included: a model whose predictions were not saved can later
+  be compared only descriptively, without an interval.
+- The IDs of the rows of every saved array or table. Join files by ID, never by position: files written by different
+  steps (e.g. a FASTA file and a metadata table) may list the same items in different orders.
 
 ## 5. GPU runs on Kaggle or Colab
 
@@ -50,6 +55,10 @@ Contents: 1 Repositories · 2 Code organisation · 3 Regression checks · 4 What
   extract it.
 - When the results come back: compare the code inside the run with the local code, check the configuration and the logs,
   and recompute one logged metric locally from the predictions (`improvement-loop.md`, step 6).
+- Large pretrained models: extract the features once on the GPU (frozen, half precision, the model revision pinned),
+  save the small summaries the analyses need for local CPU work (e.g. one pooled feature vector per item for every
+  layer or stage, so that the layer can be chosen without running the model again), keep the large per-item arrays on
+  the remote disk, and save a few check values to compare locally.
 - Do not install heavy tools locally to avoid a GPU run; ask the user first.
 
 ## 6. Numerics

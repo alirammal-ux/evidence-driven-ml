@@ -3,8 +3,8 @@
 A [Claude Code](https://claude.com/claude-code) skill for running a machine-learning or deep-learning project together with
 Claude, one reviewed step at a time and with decisions backed by measurements.
 
-It was distilled from a real project (segmentation and counting of fluorescent cell nuclei) and captures the way of
-working that made it reliable:
+It was distilled from two real projects (segmentation and counting of fluorescent cell nuclei; classification of
+protein sequences) and captures the way of working that made them reliable:
 
 - **Understand before planning.** In-depth reading of the dataset documentation, the annotation protocol and the
   literature, then an EDA aimed at extracting every insight that changes a decision. Metrics, splits, preprocessing,
@@ -57,7 +57,7 @@ for it by name.
 │   └── templates/                    PLAN.md, DECISIONS.md, HYPERPARAMETERS.md, PROPOSALS.md, GUIDE.md
 ├── scripts/
 │   └── paired_bootstrap.py           paired-bootstrap interval of a metric difference (self-test with no arguments)
-├── evals/                            three test cases in the `claude plugin eval` format
+├── evals/                            four test cases in the `claude plugin eval` format
 │   └── make_inputs.py                regenerates the synthetic input files of the tests
 ├── docs/                             the README diagrams and the script that draws them (matplotlib)
 ├── README.md
@@ -66,7 +66,8 @@ for it by name.
 
 ## Tests (optional)
 
-`evals/` contains three test cases: starting a project, analysing errors, evaluating a variant. You don't need them to use the skill.
+`evals/` contains four test cases: starting a project (on images and on protein sequences), analysing errors,
+evaluating a variant. You don't need them to use the skill.
 
 >**Cost warning:** running the evals makes real, billed model calls.
 
@@ -82,6 +83,15 @@ Each case runs with and without the skill, so you can compare the results.
 ## Requirements
 
 Python 3 with NumPy for `scripts/paired_bootstrap.py`. Nothing else is installed by the skill.
+
+## Versions
+
+- **v2** — generalised beyond images with the lessons of a second project (classification of protein sequences with a
+  frozen protein language model): splits by similarity cluster and pre-training leakage, the choice of the layer of a
+  pretrained network by cross-validation, nested cross-validation for tuned models when the user approves it, checks
+  with shuffled labels and joins by ID, guard metrics on look-alike subgroups, a section on reports and papers, and a
+  test case on sequence data.
+- **v1** — the method distilled from a cell-segmentation project.
 
 ## License
 

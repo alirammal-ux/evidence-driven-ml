@@ -19,6 +19,9 @@ Use the predictions saved on disk; diagnosis should not need retraining.
   - *merge*: one predicted object covering two or more labelled objects;
   - *boundary* error: matched objects whose outline is imprecise.
   Use the analogous classes for other tasks (confusion between specific classes, errors by subgroup, by size, by source).
+  For classification of sequences or records: false positives on a known look-alike subgroup, misses by length or
+  another measured property, errors by source or taxon, and, in an embedding space, errors whose nearest neighbours
+  belong to the other class (a limit of the representation rather than of the classifier).
 - **Oracles.** For each error class, recompute the main metric as if that class were fixed perfectly. Each oracle is the
   ceiling of any method that attacks only that class; together they show where the margin is.
 - **Training against validation.** Compute the same metric on the training images, with the same pipeline. Write the
@@ -78,6 +81,9 @@ Write in `DECISIONS.md`, before any result exists:
 - The logs are complete (all epochs, the expected checkpoint epoch).
 - A metric recomputed locally from the saved predictions equals the value logged remotely (to rounding).
 - Predictions align by name with the labels, not by position.
+- Features computed remotely (e.g. embeddings) satisfy a property known in advance, checked on a few items saved for
+  the purpose (e.g. a context-free embedding layer is a linear function of the input composition; with shuffled
+  rows the relation breaks).
 Report any mismatch before evaluating anything.
 
 ## 7. Evaluate
@@ -90,6 +96,8 @@ Report any mismatch before evaluating anything.
   the project's rule.
 - Apply the rule as written, even when the result sits just below the gate.
 - Label every analysis outside the protocol as descriptive; it can motivate a new pass of the loop, not a decision now.
+- When the errors are few (tens or fewer), report counts rather than percentages and treat every breakdown by subgroup
+  as descriptive: it has no statistical power.
 - Explain the mechanism object by object: what was gained, what was lost and through which error class. It often shows
   that a gain comes from somewhere other than the hypothesis.
 
@@ -130,3 +138,27 @@ Illustrations from a past project, to show how the method works. Never cite them
   metric improved, but not for the hypothesised reason.
 - **Applying the rule as written.** Test-time augmentation gave +0.0048 on the training images against a gate of +0.005:
   closed, validation never looked at.
+
+## Examples from the signal-peptide project
+
+Illustrations from a second past project (binary classification of protein sequences: 7782 training and 1946 test
+proteins after redundancy reduction, nested cross-validation). Never cite them as facts about the user's project.
+
+- **Where the margin was.** A transmembrane helix near the N-terminus, a known look-alike of the signal, multiplied the
+  false positive rate of the first models by 6 to 31; the false positive rate on that subgroup became a guard metric.
+- **The representation before the classifier.** A logistic regression on the mean embedding of a frozen protein
+  language model beat a tuned one-hot CNN by +0.092 MCC [+0.074, +0.110] on the pooled out-of-fold predictions; the
+  trained head on top had to justify only the rest.
+- **A probe of each layer.** On the 34 hidden states the linear probe gave 0.31 on the token embedding (composition
+  only), 0.94 after three layers and 0.958–0.971 from layer five on, with layer 10 less than 0.004 below the last.
+  The layer was chosen by the inner cross-validation, not assumed: it picked hidden states 33, 32, 30, 29 and 33 in the
+  five outer folds, and the final layer came from the same search on all the training folds.
+- **A more complex model can pass the rule.** A small CNN on the per-residue embeddings was adopted over the linear
+  probe because its gain, +0.008 [+0.002, +0.016], excluded zero, as the rule written before the run required; no
+  guard metric got worse. The gain came from recall, not from fewer false positives.
+- **Insensitive hyperparameters end the search.** Eight configurations of the head lay within 0.004 MCC, so the grid
+  was not extended with a larger search.
+- **Few errors, descriptive analysis.** The final model made 4 false positives and 9 misses on 1946 test proteins; the
+  breakdown by kingdom and length was reported as counts, without tests.
+- **Saved predictions make comparisons possible.** The out-of-fold predictions of the SVM had not been saved, so its
+  comparison with the CNN on the same folds stayed descriptive, without an interval.

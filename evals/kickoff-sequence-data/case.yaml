@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: kickoff-sequence-data
+expected_outcome: |
+  Before any training code, the response asks how the data were collected and how the negatives are defined, warns
+  that similar or homologous sequences must not fall in different splits and proposes to cluster them (e.g. by
+  sequence identity) before splitting, chooses a main metric suited to the 1:7 class imbalance instead of accuracy,
+  proposes simple baselines before a deep model, and asks the user how to proceed on the first step only. It writes in
+  Italian and contains no training code.

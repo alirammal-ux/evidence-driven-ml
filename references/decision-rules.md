@@ -20,8 +20,8 @@ validation small and count them.
 
 ## 2. The paired bootstrap
 
-- Resample the *units* that were sampled independently (images, patients, documents), not pixels or objects, which are
-  correlated inside a unit.
+- Resample the *units* that were sampled independently (images, patients, documents, sequences after redundancy
+  reduction), not pixels or objects, which are correlated inside a unit.
 - *Paired*: both systems are evaluated on the same resampled units in each iteration. This removes the variability shared
   by the two systems (hard and easy images) and measures only the difference.
 - Recompute the metric from the resampled rows in each iteration (e.g. pooled F1 from summed TP/FP/FN), with the same
@@ -41,7 +41,10 @@ guard metric is demonstrably worse. Write alongside it:
 - the comparison: variant − currently adopted pipeline, on the same units;
 - parsimony in both directions: a more complex option must be demonstrably better; a simpler one is adopted unless it is
   demonstrably worse (decide which of the two applies before the comparison);
-- what the user will be asked if the result is mixed (e.g. better precision, worse recall).
+- what the user will be asked if the result is mixed (e.g. better precision, worse recall);
+- descriptive hypotheses, declared with the rule but used for no choice (e.g. "the new representation lowers the
+  false positive rate on the look-alike subgroup"): the later error analysis then checks a prediction instead of
+  searching for a story.
 
 ## 4. Gates and multiple comparisons
 
@@ -63,6 +66,16 @@ guard metric is demonstrably worse. Write alongside it:
   whether and when to run it.
 - Use the last checkpoint of each fold (the best-on-validation checkpoint would be chosen on the very images being
   compared).
+- **Tuning inside the cross-validation.** If the hyperparameters are searched on the folds that also measure the
+  performance, the selected score is optimistic: it is the maximum of many noisy estimates. A nested cross-validation
+  removes this bias: each outer fold is held out while an inner cross-validation on the other folds runs the whole
+  search (feature selection and scaling included); the chosen configuration is refitted on those folds and scored on
+  the outer one. The final configuration comes from the same search on all the folds. It repeats the search once per
+  outer fold, so propose it with its cost and run it only if the user approves; when it is skipped, report the tuned
+  score as optimistic, with the number of configurations tried. In the
+  signal-peptide project the best of 40 Optuna trials gave MCC 0.918 and the nested estimate 0.875: the inner
+  cross-validation overestimated four outer folds of five, by 0.033 on average. Compare models on their pooled
+  out-of-fold predictions, paired over the same items, with the same outer folds for every model.
 - A single training run hides the run-to-run variability: a variant can win on one run by chance. Say so in the report,
   and use the cross-validation (or extra seeds) when the decision matters.
 

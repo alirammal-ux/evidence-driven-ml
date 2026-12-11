@@ -1,6 +1,7 @@
 # Delivery: notebooks and README (phase G)
 
-Contents: 1 Final notebooks · 2 Writing register · 3 README · 4 Claims about the labels. Slides: `slides.md`.
+Contents: 1 Final notebooks · 2 Writing register · 3 README · 4 Claims about the labels · 5 Report or paper.
+Slides: `slides.md`.
 
 ## 1. Final notebooks
 
@@ -32,3 +33,15 @@ Contents: 1 Final notebooks · 2 Writing register · 3 README · 4 Claims about 
 
 Write about the labels only what the dataset documents say (protocol, datasheet, paper) or what was measured. Describe
 objects as "not annotated" rather than as mistakes of the annotators, and do not attribute intentions or habits to them.
+
+## 5. Report or paper
+
+- Fix the page limit and the figure budget first. Check each figure at its printed width (text in a figure not below
+  about 6 pt); a figure too small for one column goes full width or to the supplement.
+- Main text: the comparison, the adopted model and the diagnostics that support the conclusions. Supplement: per-fold
+  tables, every hyperparameter, all diagnostic figures.
+- One dispersion convention for every model (e.g. SD over folds), stated in the captions.
+- When a model was tuned by cross-validation, report its nested estimate, if one was run, next to the score of the
+  best trial; otherwise label the best-trial score as optimistic.
+- Mechanisms that were not tested are written as hypotheses consistent with the results.
+- Recompute every number in the text from the saved results before submitting.
